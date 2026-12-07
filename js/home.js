@@ -67,8 +67,8 @@ async function renderHome(){
           </div>
           ${hero.overview ? `<p class="mt-5 text-[15px] leading-relaxed text-white/65 max-w-xl line-clamp-3">${escapeHTML(hero.overview)}</p>` : ''}
           <div class="mt-8 flex flex-wrap gap-3">
-            <button data-play="${hero.key}" class="inline-flex items-center gap-2.5 rounded-lg bg-ems-red px-6 md:px-8 py-3 md:py-3.5 font-bold text-sm md:text-base shadow-xl shadow-ems-red/30 hover:bg-[#f6121d] hover:shadow-ems-red/50 active:scale-[.97] transition-all">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Assistir trailer
+            <button data-free="${hero.key}" class="inline-flex items-center gap-2.5 rounded-lg bg-ems-red px-6 md:px-8 py-3 md:py-3.5 font-bold text-sm md:text-base shadow-xl shadow-ems-red/30 hover:bg-[#f6121d] hover:shadow-ems-red/50 active:scale-[.97] transition-all">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Assistir agora
             </button>
             <a href="#/titulo/${hero.key}" class="inline-flex items-center gap-2.5 rounded-lg border border-white/30 bg-white/5 backdrop-blur px-6 md:px-8 py-3 md:py-3.5 font-semibold text-sm md:text-base hover:bg-white/15 hover:border-white/60 active:scale-[.97] transition-all">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg> Mais informações
