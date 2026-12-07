@@ -86,21 +86,77 @@ function render404(){
 }
 
 /* ==================================================================
-   PLAYER (trailer oficial)
+   PLAYER (trailer oficial / filme completo liberado)
 =================================================================== */
+function modalOpen(title, watchHref){
+  const modal = $('#playerModal');
+  $('#playerTitle').textContent = title || '';
+  $('#playerWatch').href = watchHref || '#';
+  $('#playerSource')?.classList.add('hidden');
+  const nota = $('#playerFooterNote');
+  if (nota) nota.textContent = 'Trailer oficial via YouTube. A Emsflix não hospeda nem transmite filmes.';
+  modal.classList.remove('hidden-modal');
+  document.body.style.overflow = 'hidden';
+  return $('#playerStage');
+}
+const modalFechado = () => $('#playerModal').classList.contains('hidden-modal');
+const spinnerStage = msg => `<div class="absolute inset-0 grid place-items-center">
+  <div class="text-center">
+    <div class="w-12 h-12 mx-auto border-4 border-white/10 border-t-ems-red rounded-full animate-spin mb-4"></div>
+    <p class="text-white/50 text-sm">${msg}</p>
+  </div></div>`;
+
+async function openFreeMovie(key){
+  const [type, id] = key.split('-');
+  const card = registry.get(key) || myList.find(x => x.key === key);
+  if (!card) return;
+  const watch = `https://www.themoviedb.org/${type}/${id}/watch?locale=BR`;
+  const stage = modalOpen(card.title, watch);
+  stage.innerHTML = spinnerStage('Procurando versão completa e gratuita…');
+
+  let achado = null, erro = '';
+  try { achado = await findFreeMovie(card); }
+  catch (e) { erro = e.message || 'falha na consulta'; }
+  if (modalFechado()) return;
+
+  if (achado) {
+    stage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${achado.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+      title="${escapeHTML(card.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+      style="position:absolute;inset:0;width:100%;height:100%;border:none"></iframe>`;
+    const src = $('#playerSource');
+    if (src) { src.href = 'https://www.youtube.com/watch?v=' + achado.id; src.classList.remove('hidden'); }
+    const nota = $('#playerFooterNote');
+    if (nota) nota.textContent = `Reprodução via YouTube · ${achado.channel} · vídeo publicado por terceiros · a Emsflix não hospeda filmes.`;
+    return;
+  }
+
+  const termo = [card.title, card.year !== '—' ? card.year : '', 'filme completo'].filter(Boolean).join(' ');
+  const busca = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(termo);
+  stage.innerHTML = `<div class="absolute inset-0 grid place-items-center bg-black overflow-y-auto">
+    <div class="text-center px-6 max-w-lg py-10">
+      <div class="w-16 h-16 mx-auto rounded-full bg-ems-red/15 grid place-items-center mb-4">
+        <svg class="w-8 h-8 text-ems-red" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="font-display text-2xl tracking-wide mb-2">Sem cópia gratuita liberada</p>
+      <p class="text-white/50 text-sm leading-relaxed">${type === 'tv'
+        ? 'Este título é uma série — a Emsflix reproduz apenas filmes completos liberados no YouTube.'
+        : `Não encontramos <b class="text-white/80">${escapeHTML(card.title)}</b> completo e liberado no YouTube. Só entram cópias de canais oficiais ou reconhecidas pelo próprio YouTube.`}</p>
+      <div class="flex flex-wrap gap-3 justify-center mt-6">
+        ${type === 'movie' ? `<a href="${busca}" target="_blank" rel="noopener" class="rounded-lg bg-ems-red px-5 py-2.5 text-sm font-bold hover:bg-[#f6121d] transition">Procurar no YouTube</a>` : ''}
+        <button data-play="${card.key}" class="rounded-lg border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold hover:bg-white/12 transition">Ver trailer</button>
+        <a href="${watch}" target="_blank" rel="noopener" class="rounded-lg border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold hover:bg-white/12 transition">Onde assistir</a>
+      </div>
+      ${!YT_KEY
+        ? `<p class="text-[10px] text-white/25 mt-6 leading-relaxed">A busca automática em todo o YouTube está desligada. Para ativá-la, informe uma chave da YouTube Data API v3 em <code class="text-white/40">YT_KEY</code> (js/free.js).</p>`
+        : `<p class="text-[10px] text-white/25 mt-6">${erro ? 'A busca no YouTube falhou: ' + escapeHTML(erro) : 'Nenhum resultado licenciado para este título.'}</p>`}
+    </div></div>`;
+}
+
 async function openPlayer(key){
   const [type, id] = key.split('-');
   const card = registry.get(key) || myList.find(x => x.key === key);
-  const modal = $('#playerModal'), stage = $('#playerStage');
-  $('#playerTitle').textContent = card?.title || '';
-  $('#playerWatch').href = `https://www.themoviedb.org/${type}/${id}/watch?locale=BR`;
-  stage.innerHTML = `<div class="absolute inset-0 grid place-items-center">
-    <div class="text-center">
-      <div class="w-12 h-12 mx-auto border-4 border-white/10 border-t-ems-red rounded-full animate-spin mb-4"></div>
-      <p class="text-white/50 text-sm">Buscando trailer…</p>
-    </div></div>`;
-  modal.classList.remove('hidden-modal');
-  document.body.style.overflow = 'hidden';
+  const stage = modalOpen(card?.title || '', `https://www.themoviedb.org/${type}/${id}/watch?locale=BR`);
+  stage.innerHTML = spinnerStage('Buscando trailer…');
 
   let trailer = trailerMap.has(key) ? trailerMap.get(key) : undefined;
   if (trailer === undefined) {
@@ -110,7 +166,7 @@ async function openPlayer(key){
     } catch { trailer = null; }
     trailerMap.set(key, trailer);
   }
-  if (modal.classList.contains('hidden-modal')) return; // fechado durante o fetch
+  if (modalFechado()) return; // fechado durante o fetch
 
   if (trailer) {
     stage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${trailer}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
@@ -191,6 +247,9 @@ window.addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const addBtn = e.target.closest('[data-add]');
   if (addBtn) { e.preventDefault(); e.stopPropagation(); toggleList(addBtn.dataset.add); return; }
+
+  const freeBtn = e.target.closest('[data-free]');
+  if (freeBtn) { e.preventDefault(); e.stopPropagation(); openFreeMovie(freeBtn.dataset.free); return; }
 
   const playBtn = e.target.closest('[data-play]');
   if (playBtn) { e.preventDefault(); e.stopPropagation(); openPlayer(playBtn.dataset.play); return; }
