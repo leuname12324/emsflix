@@ -86,6 +86,64 @@ function render404(){
 }
 
 /* ==================================================================
+   FILMES QUE PASSAM AQUI (estante reproduzível)
+=================================================================== */
+const cardGratis = c => { remember(c); return `
+  <div data-open="${c.key}" class="group cursor-pointer select-none">
+    <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-ems-surface ring-1 ring-white/5 transition-all duration-300 ease-out group-hover:ring-ems-red/60 group-hover:-translate-y-2 group-hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,.95)]">
+      ${c.poster
+        ? `<img src="${c.poster}" alt="${escapeHTML(c.title)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-[1.07]" onerror="this.remove()">`
+        : `<div class="absolute inset-0 poster-fallback"><span>${escapeHTML(initials(c.title))}</span></div>`}
+      <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent"></div>
+      ${ratingBadge(c)}
+      <span class="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md bg-ems-red px-1.5 py-0.5 text-[10px] font-bold text-white ring-1 ring-white/25 shadow-lg shadow-ems-red/30">
+        <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> YOUTUBE
+      </span>
+      <button data-free="${c.key}" class="absolute inset-x-2 bottom-2 rounded-md bg-ems-red py-2 text-[11px] font-bold text-white shadow-lg shadow-ems-red/30 hover:bg-[#f6121d] active:scale-95 transition">▶ Assistir grátis</button>
+    </div>
+    <div class="mt-2 px-0.5">
+      <h3 class="text-[13px] font-semibold truncate transition group-hover:text-ems-red">${escapeHTML(c.title)}</h3>
+      <p class="text-[11px] text-white/40 truncate">${c.year} · ${escapeHTML(c.canal || 'YouTube')}</p>
+    </div>
+  </div>`; };
+
+async function renderOnSite(){
+  const my = ++token;
+  await loadFreeMap();
+  const entradas = Object.entries(window.EMS_FREE || {});
+
+  app.innerHTML = `
+  <div class="pt-24 md:pt-32 pb-12 max-w-[1600px] mx-auto px-4 md:px-10">
+    <div class="fade-up">
+      <span class="text-[11px] font-bold tracking-[0.28em] text-ems-red uppercase">Reprodução completa</span>
+      <h1 class="font-display text-4xl md:text-6xl tracking-wide mt-2 leading-none">Filmes que passam aqui</h1>
+      <p class="text-white/40 text-sm mt-3 max-w-2xl">Estes filmes tocam inteiros dentro da Emsflix, no player do YouTube, na qualidade e no áudio que o próprio vídeo entrega — cada card mostra o canal responsável pela cópia.</p>
+      <p class="text-[11px] text-white/25 mt-2">${entradas.length} título${entradas.length === 1 ? '' : 's'} liberado${entradas.length === 1 ? '' : 's'} · o restante do catálogo segue com trailer e “onde assistir”.</p>
+    </div>
+    <div id="onSiteGrid" class="mt-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-7">
+      <p class="col-span-full py-20 text-center text-white/35 text-sm">Carregando filmes…</p>
+    </div>
+  </div>`;
+
+  const lista = (await Promise.all(entradas.map(async ([key, info]) => {
+    const [, idFilme] = key.split('-');
+    try {
+      const d = await api('/movie/' + idFilme);
+      const c = toCard({ ...d, genre_ids: (d.genres || []).map(g => g.id) }, 'movie');
+      c.canal = info.c || 'YouTube';
+      return c;
+    } catch { return null; }
+  }))).filter(Boolean);
+
+  if (my !== token) return;
+  const grid = $('#onSiteGrid');
+  if (!grid) return;
+  grid.innerHTML = lista.length
+    ? lista.sort((a, b) => b.rating - a.rating).map(cardGratis).join('')
+    : emptyState('Nada liberado agora', 'Nenhum filme com cópia completa disponível no momento.');
+}
+
+/* ==================================================================
    PLAYER (trailer oficial / filme completo liberado)
 =================================================================== */
 function modalOpen(title, watchHref){
@@ -214,6 +272,7 @@ function route(){
     case 'series':       return renderCatalog({ title: 'Séries', type: 'tv', genre: params.get('genero'), ordem: params.get('ordem') || 'relevancia' });
     case 'categorias':   return renderCategories();
     case 'minha-lista':  return renderMyList();
+    case 'passam-aqui':  return renderOnSite();
     case 'perfil':       return renderProfile();
     case 'novidades':    return renderCatalog({ title: 'Novidades', type: 'movie', ordem: 'recentes' });
     case 'busca':        return renderSearch(params.get('q') || '');
