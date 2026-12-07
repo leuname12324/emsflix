@@ -1,264 +1,144 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emsflix — Todos os filmes. Sempre.</title>
-<meta name="description" content="Catálogo completo de filmes e séries, com sinopses, trailers oficiais e onde assistir em serviços legais.">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0b0b0d" />
+<title>Emsflix — Filmes e Séries</title>
+<meta name="description" content="Catálogo de filmes e séries com sinopses, elenco, notas e trailers oficiais. Encontre onde assistir cada título no Brasil." />
+<meta property="og:title" content="Emsflix" />
+<meta property="og:description" content="Filmes e séries com trailers oficiais e onde assistir." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e50914'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='34' font-weight='900' fill='white' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E" />
 <script src="https://cdn.tailwindcss.com"></script>
-
 <script>
   tailwind.config = {
     theme: {
       extend: {
-        colors: {
-          ems: { red:'#e50914', redDark:'#8b0009', dark:'#0a0a0a', surface:'#141414', card:'#1a1a1a', line:'#262626' }
-        },
-        fontFamily: {
-          sans: ['Inter','system-ui','-apple-system','sans-serif'],
-          display: ['"Bebas Neue"','Impact','sans-serif']
-        }
+        colors: { ems: { red: '#e50914', redDark: '#b20710', bg: '#0b0b0d', surface: '#16161a', card: '#1f1f24' } },
+        fontFamily: { display: ['"Bebas Neue"', 'Impact', 'sans-serif'], sans: ['Inter', 'system-ui', 'sans-serif'] }
       }
     }
   }
 </script>
-
-<style>
-  *{ -webkit-tap-highlight-color: transparent; }
-  html{ scroll-behavior: smooth; }
-  body{
-    background:#0a0a0a; color:#fff;
-    font-family:'Inter',system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased; overflow-x:hidden;
-  }
-  ::selection{ background:#e50914; color:#fff; }
-  ::-webkit-scrollbar{ width:10px; height:10px; }
-  ::-webkit-scrollbar-track{ background:#0a0a0a; }
-  ::-webkit-scrollbar-thumb{ background:#2a2a2a; border-radius:8px; border:2px solid #0a0a0a; }
-  ::-webkit-scrollbar-thumb:hover{ background:#3a3a3a; }
-
-  .scrollbar-hide::-webkit-scrollbar{ display:none; }
-  .scrollbar-hide{ -ms-overflow-style:none; scrollbar-width:none; }
-
-  .skeleton{
-    background:linear-gradient(90deg,#141414 25%,#1f1f1f 37%,#141414 63%);
-    background-size:400% 100%; animation:shimmer 1.4s ease infinite;
-  }
-  @keyframes shimmer{ 0%{background-position:100% 50%} 100%{background-position:0 50%} }
-
-  .fade-up{ animation:fadeUp .6s cubic-bezier(.2,.7,.3,1) both; }
-  @keyframes fadeUp{ from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none} }
-  .fade-in{ animation:fadeIn .5s ease both; }
-  @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
-  .stagger > *{ animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both; }
-  .stagger > *:nth-child(1){animation-delay:.02s}
-  .stagger > *:nth-child(2){animation-delay:.06s}
-  .stagger > *:nth-child(3){animation-delay:.10s}
-  .stagger > *:nth-child(4){animation-delay:.14s}
-  .stagger > *:nth-child(5){animation-delay:.18s}
-  .stagger > *:nth-child(6){animation-delay:.22s}
-  .stagger > *:nth-child(7){animation-delay:.26s}
-  .stagger > *:nth-child(8){animation-delay:.30s}
-
-  #header{ background:transparent; }
-  #header.solid{
-    background:rgba(10,10,10,.92);
-    backdrop-filter:blur(14px) saturate(150%);
-    border-bottom:1px solid rgba(255,255,255,.06);
-  }
-  .nav-link{ position:relative; transition:color .25s; }
-  .nav-link::after{
-    content:''; position:absolute; left:0; bottom:-6px; height:2px; width:0;
-    background:#e50914; transition:width .3s cubic-bezier(.2,.7,.3,1);
-  }
-  .nav-link:hover::after, .nav-link.active::after{ width:100%; }
-
-  #searchInput{ width:0; opacity:0; padding:0; transition:all .4s cubic-bezier(.2,.7,.3,1); }
-  #searchWrap.open #searchInput{ width:220px; opacity:1; padding:.5rem .75rem .5rem 2.25rem; }
-  @media (min-width:768px){ #searchWrap.open #searchInput{ width:300px; } }
-
-  .carousel{ scroll-snap-type:x proximity; }
-  .carousel > *{ scroll-snap-align:start; }
-  .carousel-arrow{ opacity:0; transition:opacity .3s, transform .3s; transform:scale(.92); }
-  .carousel-wrap:hover .carousel-arrow{ opacity:1; transform:scale(1); }
-  @media (max-width:768px){ .carousel-arrow{ display:none; } }
-
-  #toast{
-    position:fixed; left:50%; bottom:32px; transform:translate(-50%,16px);
-    opacity:0; pointer-events:none; transition:all .35s cubic-bezier(.2,.7,.3,1); z-index:200;
-  }
-  #toast.show{ opacity:1; transform:translate(-50%,0); }
-
-  #playerModal{ transition:opacity .3s; }
-  #playerModal.hidden-modal{ opacity:0; pointer-events:none; }
-
-  input[type="range"]{ -webkit-appearance:none; appearance:none; height:4px; border-radius:99px; background:#2a2a2a; outline:none; }
-  input[type="range"]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
-    background:#e50914; cursor:pointer; border:2px solid #0a0a0a; box-shadow:0 0 0 2px rgba(229,9,20,.35);
-  }
-  input[type="checkbox"]{ accent-color:#e50914; }
-
-  .edge-fade-l, .edge-fade-r{ position:absolute; top:0; bottom:16px; width:60px; pointer-events:none; z-index:10; }
-  .edge-fade-l{ left:0; background:linear-gradient(to right,#0a0a0a 5%,transparent); }
-  .edge-fade-r{ right:0; background:linear-gradient(to left,#0a0a0a 5%,transparent); }
-
-  .poster-fallback{
-    background:linear-gradient(140deg,#1a1a2e,#16213e);
-    display:flex; align-items:center; justify-content:center;
-  }
-  .poster-fallback span{
-    font-family:'Bebas Neue',sans-serif; font-size:2rem; color:rgba(255,255,255,.3);
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://image.tmdb.org" />
+<link rel="stylesheet" href="css/styles.css" />
 </head>
+<body class="bg-ems-bg text-white font-sans antialiased">
 
-<body class="bg-ems-dark text-white">
+<!-- ================= HEADER ================= -->
+<header id="header" class="fixed top-0 inset-x-0 z-50 transition-all duration-500">
+  <div class="relative max-w-[1600px] mx-auto px-4 md:px-10 h-16 md:h-20 flex items-center gap-6 lg:gap-9">
+    <a href="#/" class="font-display text-3xl md:text-4xl text-ems-red tracking-wider leading-none transition hover:text-white">EMSFLIX</a>
 
-<!-- ========== HEADER ========== -->
-<header id="header" class="fixed top-0 inset-x-0 z-50">
-  <div class="mx-auto max-w-[1600px] px-4 md:px-10 h-16 md:h-20 flex items-center gap-4 md:gap-8">
-    <a href="#/" class="flex items-center gap-2.5 shrink-0 group">
-      <span class="relative grid place-items-center w-9 h-9 md:w-10 md:h-10 rounded-lg
-                   bg-gradient-to-br from-ems-red to-ems-redDark shadow-lg shadow-ems-red/30
-                   transition-transform duration-300 group-hover:scale-105">
-        <span class="font-display text-xl md:text-2xl leading-none pt-0.5">E</span>
-        <span class="absolute inset-x-1.5 top-1 flex justify-between">
-          <i class="w-1 h-1 rounded-full bg-black/40"></i>
-          <i class="w-1 h-1 rounded-full bg-black/40"></i>
-          <i class="w-1 h-1 rounded-full bg-black/40"></i>
-        </span>
-      </span>
-      <span class="font-display text-2xl md:text-3xl tracking-[0.06em] leading-none">EMSFLIX</span>
-    </a>
-
-    <nav class="hidden lg:flex items-center gap-7 text-[13.5px] font-medium ml-4">
-      <a href="#/"            data-nav="/"            class="nav-link text-white/70 hover:text-white">Início</a>
-      <a href="#/filmes"      data-nav="/filmes"      class="nav-link text-white/70 hover:text-white">Filmes</a>
-      <a href="#/series"      data-nav="/series"      class="nav-link text-white/70 hover:text-white">Séries</a>
-      <a href="#/categorias"  data-nav="/categorias"  class="nav-link text-white/70 hover:text-white">Categorias</a>
+    <nav class="hidden lg:flex items-center gap-6 text-[13px] font-medium">
+      <a href="#/"           data-nav="/"           class="nav-link text-white/70 hover:text-white">Início</a>
+      <a href="#/filmes"     data-nav="/filmes"     class="nav-link text-white/70 hover:text-white">Filmes</a>
+      <a href="#/series"     data-nav="/series"     class="nav-link text-white/70 hover:text-white">Séries</a>
+      <a href="#/categorias" data-nav="/categorias" class="nav-link text-white/70 hover:text-white">Categorias</a>
       <a href="#/minha-lista" data-nav="/minha-lista" class="nav-link text-white/70 hover:text-white">Minha Lista</a>
       <a href="#/novidades"   data-nav="/novidades"   class="nav-link text-white/70 hover:text-white">Novidades</a>
+      <a href="#/passam-aqui" data-nav="/passam-aqui" class="nav-link text-white/70 hover:text-white">Passam aqui</a>
     </nav>
 
-    <div class="ml-auto flex items-center gap-1.5 md:gap-3">
-      <div id="searchWrap" class="relative flex items-center">
-        <button id="searchToggle" aria-label="Buscar" class="w-9 h-9 grid place-items-center rounded-full hover:bg-white/10 transition">
+    <div class="flex-1"></div>
+
+    <div id="searchWrap" class="search-wrap flex items-center">
+      <form id="searchForm" class="flex items-center gap-2">
+        <input id="searchInput" type="search" placeholder="Buscar filme ou série…" autocomplete="off"
+          class="w-0 opacity-0 bg-black/60 border border-white/20 rounded-md px-3 py-2 text-[13px] outline-none focus:border-ems-red transition-all duration-300" />
+        <button type="submit" id="searchToggle" aria-label="Buscar" class="p-2 text-white/70 hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
         </button>
-        <form id="searchForm" class="absolute right-9 md:right-10 top-1/2 -translate-y-1/2">
-          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
-          <input id="searchInput" type="search" autocomplete="off" placeholder="Filmes, séries, atores..."
-                 class="h-9 rounded-full bg-black/70 border border-white/15 text-sm placeholder:text-white/35 focus:border-ems-red/70 focus:outline-none focus:ring-2 focus:ring-ems-red/25 transition-all duration-300">
-        </form>
-      </div>
-
-      <a href="#/perfil" class="flex items-center gap-2 group">
-        <span class="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-gradient-to-br from-ems-red to-ems-redDark grid place-items-center text-[13px] font-bold ring-1 ring-white/10 transition group-hover:ring-ems-red/70">EM</span>
-      </a>
-
-      <button id="mobileMenuBtn" aria-label="Menu" class="lg:hidden w-9 h-9 grid place-items-center rounded-full hover:bg-white/10 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
-      </button>
+      </form>
     </div>
+
+    <a href="#/minha-lista" aria-label="Minha Lista" class="hidden sm:block p-2 text-white/70 hover:text-white transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+
+    <a href="#/perfil" aria-label="Perfil" class="hidden sm:block w-8 h-8 rounded-md bg-gradient-to-br from-ems-red to-ems-redDark grid place-items-center text-[11px] font-bold ring-1 ring-white/10 hover:ring-white/40 transition">EM</a>
+
+    <button id="mobileMenuBtn" aria-label="Menu" class="lg:hidden p-2 text-white">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+    </button>
   </div>
 
-  <div id="mobileMenu" class="hidden lg:hidden bg-ems-dark/98 backdrop-blur-xl border-t border-white/5">
-    <nav class="px-6 py-4 flex flex-col gap-1 text-sm">
+  <div id="mobileMenu" class="hidden lg:hidden bg-ems-bg/98 backdrop-blur border-t border-white/5 px-6 py-3 flex flex-col text-sm">
       <a href="#/"            class="py-3 border-b border-white/5 text-white/80">Início</a>
       <a href="#/filmes"      class="py-3 border-b border-white/5 text-white/80">Filmes</a>
       <a href="#/series"      class="py-3 border-b border-white/5 text-white/80">Séries</a>
       <a href="#/categorias"  class="py-3 border-b border-white/5 text-white/80">Categorias</a>
       <a href="#/minha-lista" class="py-3 border-b border-white/5 text-white/80">Minha Lista</a>
-      <a href="#/novidades"   class="py-3 text-white/80">Novidades</a>
-    </nav>
+      <a href="#/novidades"   class="py-3 border-b border-white/5 text-white/80">Novidades</a>
+      <a href="#/passam-aqui" class="py-3 text-white/80">Filmes que passam aqui</a>
   </div>
 </header>
 
-<main id="app"></main>
+<!-- ================= APP ================= -->
+<main id="app" class="min-h-screen"></main>
 
-<!-- ========== FOOTER ========== -->
-<footer class="border-t border-white/5 mt-20 bg-[#080808]">
-  <div class="mx-auto max-w-[1600px] px-4 md:px-10 py-14">
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 md:gap-10">
-      <div class="col-span-2 lg:col-span-2">
-        <div class="flex items-center gap-2.5 mb-4">
-          <span class="grid place-items-center w-8 h-8 rounded-lg bg-gradient-to-br from-ems-red to-ems-redDark"><span class="font-display text-lg leading-none pt-0.5">E</span></span>
-          <span class="font-display text-2xl tracking-wide">EMSFLIX</span>
-        </div>
-        <p class="text-sm text-white/40 leading-relaxed max-w-xs">
-          Todos os filmes. Sempre. Catálogo, sinopses e trailers oficiais de todo o cinema — com indicação de onde assistir em serviços legais.
-        </p>
-        <p class="text-[10px] text-white/25 mt-3">Dados, pôsteres e trailers fornecidos por <span class="text-white/40 font-semibold">TMDB</span>. A Emsflix não hospeda filmes.</p>
-      </div>
-      <div>
-        <h4 class="text-xs font-bold tracking-[0.18em] text-white/80 uppercase mb-4">Navegar</h4>
-        <ul class="space-y-2.5 text-sm text-white/40">
-          <li><a href="#/filmes" class="hover:text-ems-red transition">Filmes</a></li>
-          <li><a href="#/series" class="hover:text-ems-red transition">Séries</a></li>
-          <li><a href="#/categorias" class="hover:text-ems-red transition">Categorias</a></li>
-          <li><a href="#/novidades" class="hover:text-ems-red transition">Novidades</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="text-xs font-bold tracking-[0.18em] text-white/80 uppercase mb-4">Institucional</h4>
-        <ul class="space-y-2.5 text-sm text-white/40">
-          <li><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="hover:text-ems-red transition">Sobre os dados</a></li>
-          <li><a href="#/minha-lista" class="hover:text-ems-red transition">Minha Lista</a></li>
-          <li><a href="#/perfil" class="hover:text-ems-red transition">Meu Perfil</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="text-xs font-bold tracking-[0.18em] text-white/80 uppercase mb-4">Ajuda</h4>
-        <ul class="space-y-2.5 text-sm text-white/40">
-          <li><a href="https://www.themoviedb.org/documentation/api" target="_blank" rel="noopener" class="hover:text-ems-red transition">API TMDB</a></li>
-          <li><a href="https://www.justwatch.com/br" target="_blank" rel="noopener" class="hover:text-ems-red transition">Onde assistir</a></li>
-          <li><a href="https://www.themoviedb.org/" target="_blank" rel="noopener" class="hover:text-ems-red transition">Créditos</a></li>
-        </ul>
-      </div>
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-white/5 bg-black/60 mt-10">
+  <div class="max-w-[1600px] mx-auto px-4 md:px-10 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+    <div class="col-span-2 md:col-span-1">
+      <p class="font-display text-3xl text-ems-red tracking-wider leading-none">EMSFLIX</p>
+      <p class="text-white/35 text-[12px] leading-relaxed mt-4 max-w-xs">Catálogo de filmes e séries com sinopses, elenco, notas e trailers oficiais. Encontre onde assistir cada título.</p>
     </div>
-    <div class="mt-12 pt-6 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
-      <p class="text-xs text-white/30">© 2025 Emsflix. Todos os direitos reservados.</p>
-      <p class="text-xs text-white/30 font-display tracking-[0.2em] text-sm">TODOS OS FILMES. SEMPRE.</p>
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 mb-4">Navegar</p>
+      <ul class="space-y-2.5 text-white/40">
+        <li><a href="#/filmes" class="hover:text-ems-red transition">Filmes</a></li>
+        <li><a href="#/series" class="hover:text-ems-red transition">Séries</a></li>
+        <li><a href="#/categorias" class="hover:text-ems-red transition">Categorias</a></li>
+        <li><a href="#/novidades" class="hover:text-ems-red transition">Novidades</a></li>
+        <li><a href="#/passam-aqui" class="hover:text-ems-red transition">Filmes que passam aqui</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 mb-4">Conta</p>
+      <ul class="space-y-2.5 text-white/40">
+        <li><a href="#/minha-lista" class="hover:text-ems-red transition">Minha Lista</a></li>
+        <li><a href="#/perfil" class="hover:text-ems-red transition">Perfil</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 mb-4">Fontes</p>
+      <ul class="space-y-2.5 text-white/40">
+        <li><a href="https://www.themoviedb.org" target="_blank" rel="noopener" class="hover:text-ems-red transition">TMDB — catálogo</a></li>
+        <li><a href="https://www.youtube.com" target="_blank" rel="noopener" class="hover:text-ems-red transition">YouTube — trailers</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/5">
+    <div class="max-w-[1600px] mx-auto px-4 md:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/25">
+      <p>© <span id="year"></span> Emsflix. Catálogo e imagens fornecidos por TMDB. Trailers exibidos via YouTube.</p>
+      <p>Este site não hospeda arquivos de vídeo.</p>
     </div>
   </div>
 </footer>
 
-<div id="toast" class="px-5 py-3 rounded-xl bg-white text-black text-sm font-semibold shadow-2xl"></div>
-
-<!-- ========== PLAYER MODAL (trailer oficial / filme liberado) ========== -->
-<div id="playerModal" class="hidden-modal fixed inset-0 z-[150] bg-black/98 backdrop-blur-sm flex flex-col">
-  <div class="flex items-center justify-between px-4 md:px-6 py-3 border-b border-white/5">
-    <div class="flex items-center gap-3 min-w-0">
-      <span class="font-display text-xl tracking-wide text-ems-red shrink-0">EMSFLIX</span>
-      <span class="text-white/20">|</span>
-      <span id="playerTitle" class="font-display text-lg tracking-wide text-white/80 truncate"></span>
+<!-- ================= MODAL PLAYER ================= -->
+<div id="playerModal" class="hidden-modal fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm">
+  <div class="relative max-w-6xl mx-auto top-1/2 -translate-y-1/2 px-3 sm:px-6">
+    <div class="flex items-center justify-between gap-4 mb-3">
+      <p id="playerTitle" class="font-display text-xl md:text-3xl tracking-wide truncate"></p>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="playerSource" href="#" target="_blank" rel="noopener" class="hidden items-center gap-2 rounded-md bg-white/10 border border-white/20 px-3 py-2 text-[11px] font-semibold hover:bg-white/20 transition">
+          <svg class="w-4 h-4 text-ems-red" fill="currentColor" viewBox="0 0 24 24"><path d="M21.6 7.2a2.8 2.8 0 0 0-1.97-1.98C17.88 4.75 12 4.75 12 4.75s-5.88 0-7.63.47A2.8 2.8 0 0 0 2.4 7.2C1.93 8.95 1.93 12 1.93 12s0 3.05.47 4.8a2.8 2.8 0 0 0 1.97 1.98c1.75.47 7.63.47 7.63.47s5.88 0 7.63-.47a2.8 2.8 0 0 0 1.97-1.98c.47-1.75.47-4.8.47-4.8s0-3.05-.47-4.8zM10 15.5v-7l6 3.5-6 3.5z"/></svg>
+          Abrir no YouTube
+        </a>
+        <a id="playerWatch" href="#" target="_blank" rel="noopener" class="rounded-md bg-ems-red px-4 py-2 text-[11px] font-bold hover:bg-[#f6121d] transition">Onde assistir</a>
+        <button id="playerClose" aria-label="Fechar" class="p-2 text-white/60 hover:text-white transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </div>
-    <button id="playerClose" aria-label="Fechar" class="w-9 h-9 shrink-0 grid place-items-center rounded-full hover:bg-white/10 transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
-    </button>
-  </div>
-
-  <div id="playerStage" class="flex-1 relative bg-black overflow-hidden"></div>
-
-  <div class="px-4 md:px-6 py-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-3">
-    <p id="playerFooterNote" class="text-[11px] text-white/35">Trailer oficial via YouTube. A Emsflix não hospeda nem transmite filmes.</p>
-    <div class="flex items-center gap-2">
-    <a id="playerSource" href="#" target="_blank" rel="noopener"
-       class="hidden items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-4 py-2 text-[12px] font-semibold hover:bg-white/12 transition">
-      Abrir no YouTube
-    </a>
-    <a id="playerWatch" href="#" target="_blank" rel="noopener"
-       class="inline-flex items-center gap-2 rounded-lg bg-ems-red px-4 py-2 text-[12px] font-bold hover:bg-[#f6121d] transition">
-      Onde assistir
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-    </div>
+    <div id="playerStage" class="relative aspect-video bg-ems-surface rounded-xl overflow-hidden ring-1 ring-white/10"></div>
+    <p id="playerFooterNote" class="text-[11px] text-white/30 mt-3 text-center">Trailer oficial via YouTube. A Emsflix não hospeda nem transmite filmes.</p>
   </div>
 </div>
 
