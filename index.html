@@ -231,7 +231,7 @@
 
 <div id="toast" class="px-5 py-3 rounded-xl bg-white text-black text-sm font-semibold shadow-2xl"></div>
 
-<!-- ========== PLAYER MODAL (trailer oficial) ========== -->
+<!-- ========== PLAYER MODAL (trailer oficial / filme liberado) ========== -->
 <div id="playerModal" class="hidden-modal fixed inset-0 z-[150] bg-black/98 backdrop-blur-sm flex flex-col">
   <div class="flex items-center justify-between px-4 md:px-6 py-3 border-b border-white/5">
     <div class="flex items-center gap-3 min-w-0">
@@ -247,16 +247,23 @@
   <div id="playerStage" class="flex-1 relative bg-black overflow-hidden"></div>
 
   <div class="px-4 md:px-6 py-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-[11px] text-white/35">Trailer oficial via YouTube. A Emsflix não hospeda nem transmite filmes.</p>
+    <p id="playerFooterNote" class="text-[11px] text-white/35">Trailer oficial via YouTube. A Emsflix não hospeda nem transmite filmes.</p>
+    <div class="flex items-center gap-2">
+    <a id="playerSource" href="#" target="_blank" rel="noopener"
+       class="hidden items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-4 py-2 text-[12px] font-semibold hover:bg-white/12 transition">
+      Abrir no YouTube
+    </a>
     <a id="playerWatch" href="#" target="_blank" rel="noopener"
        class="inline-flex items-center gap-2 rounded-lg bg-ems-red px-4 py-2 text-[12px] font-bold hover:bg-[#f6121d] transition">
       Onde assistir
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
+    </div>
   </div>
 </div>
 
 <script src="js/core.js" defer></script>
+<script src="js/free.js" defer></script>
 <script src="js/home.js" defer></script>
 <script src="js/detail.js" defer></script>
 <script src="js/shell.js" defer></script>
