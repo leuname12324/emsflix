@@ -46,7 +46,11 @@ function loadFreeMap(){
   freeMapLoading = fetch(FREE_MAP)
     .then(r => r.ok ? r.json() : {})
     .catch(() => ({}))
-    .then(m => (freeMap = m && typeof m === 'object' ? m : {}));
+    .then(m => {
+      freeMap = m && typeof m === 'object' ? m : {};
+      window.EMS_FREE = freeMap;   // usado pelos cards para marcar "YouTube"
+      return freeMap;
+    });
   return freeMapLoading;
 }
 
