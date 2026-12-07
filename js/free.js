@@ -5,7 +5,9 @@
 
    1) ESTANTE (data/free.json): cópias liberadas por distribuidoras e
       canais oficiais (FilmRise, Popcornflix, clássicos de domínio
-      público). Funciona sem nenhuma configuração.
+      público). Funciona sem nenhuma configuração. Com centenas de
+      títulos, a estante vem quebrada em partes (free-1.json, ...) e o
+      free.json é só o manifesto com a lista de partes.
 
    2) BUSCA LICENCIADA (opcional): preencha YT_KEY abaixo com uma chave
       da YouTube Data API v3 (Google Cloud Console → Ativar "YouTube
@@ -41,13 +43,41 @@ function ytRemember(key, value){
 }
 
 let freeMap = null, freeMapLoading = null;
+
+/* Formato de cada parte:
+   { c: [canais], v: [[idTmdb, videoId, iCanal, ano, nota, poster, titulo]] } */
+function juntarParte(parte, destino){
+  const canais = (parte && parte.c) || [];
+  for (const it of (parte && parte.v) || []) {
+    const [id, video, iCanal, ano, nota, poster, titulo] = it;
+    if (!id || !video) continue;
+    destino['movie-' + id] = {
+      v: video,
+      c: canais[iCanal] || 'YouTube',
+      t: titulo || '',
+      y: ano ? String(ano) : '',
+      r: Number(nota) || 0,
+      p: poster || ''
+    };
+  }
+}
+
 function loadFreeMap(){
   if (freeMapLoading) return freeMapLoading;
   freeMapLoading = fetch(FREE_MAP)
     .then(r => r.ok ? r.json() : {})
     .catch(() => ({}))
-    .then(m => {
-      freeMap = m && typeof m === 'object' ? m : {};
+    .then(async m => {
+      if (m && Array.isArray(m.arquivos) && m.arquivos.length) {
+        const partes = await Promise.all(m.arquivos.map(arq =>
+          fetch('data/' + arq).then(r => r.ok ? r.json() : null).catch(() => null)
+        ));
+        const junto = {};
+        for (const parte of partes) if (parte) juntarParte(parte, junto);
+        freeMap = junto;
+      } else {
+        freeMap = m && typeof m === 'object' ? m : {};
+      }
       window.EMS_FREE = freeMap;   // usado pelos cards para marcar "YouTube"
       return freeMap;
     });
