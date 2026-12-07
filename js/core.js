@@ -140,7 +140,7 @@ function movieCard(m, fluid=false){
       ${ratingBadge(m)}
       <span class="absolute top-2 right-2 rounded-md bg-black/65 backdrop-blur px-1.5 py-0.5 text-[10px] font-bold text-white/70 ring-1 ring-white/10">${m.type === 'tv' ? 'SÉRIE' : 'FILME'}</span>
       <div class="absolute inset-x-0 bottom-0 p-2.5 flex gap-1.5 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-        <button data-play="${m.key}" class="flex-1 rounded-md bg-white text-black text-[11px] font-bold py-1.5 hover:bg-white/85 active:scale-95 transition">▶ Trailer</button>
+        <button data-free="${m.key}" class="flex-1 rounded-md bg-white text-black text-[11px] font-bold py-1.5 hover:bg-white/85 active:scale-95 transition">▶ Assistir</button>
         <button data-add="${m.key}" title="Minha Lista" class="w-8 h-8 grid place-items-center rounded-md border border-white/40 bg-black/45 backdrop-blur text-sm font-bold hover:border-white active:scale-95 transition ${added ? 'bg-ems-red border-ems-red' : ''}">${added ? '✓' : '+'}</button>
       </div>
     </div>
