@@ -217,8 +217,12 @@ function route(){
     case 'perfil':       return renderProfile();
     case 'novidades':    return renderCatalog({ title: 'Novidades', type: 'movie', ordem: 'recentes' });
     case 'busca':        return renderSearch(params.get('q') || '');
-    case 'titulo':
-      return (p1 === 'movie' || p1 === 'tv') && p2 ? renderDetail(p1, p2) : render404();
+    case 'titulo': {
+      const alvo = p2 ? [p1, p2] : String(p1 || '').split('-');
+      return (alvo[0] === 'movie' || alvo[0] === 'tv') && alvo[1]
+        ? renderDetail(alvo[0], alvo[1])
+        : render404();
+    }
     default:             return render404();
   }
 }
@@ -263,7 +267,10 @@ document.addEventListener('click', e => {
   }
 
   const card = e.target.closest('[data-open]');
-  if (card) { location.hash = '#/titulo/' + card.dataset.open; }
+  if (card) {
+    const [tipo, idTitulo] = String(card.dataset.open).split('-');
+    location.hash = `#/titulo/${tipo}/${idTitulo}`;
+  }
 });
 
 const searchWrap = $('#searchWrap'), searchInput = $('#searchInput');
