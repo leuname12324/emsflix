@@ -117,6 +117,9 @@ function toast(msg){
 /* ==================================================================
    COMPONENTES
 =================================================================== */
+/* título com filme completo liberado no YouTube (estante em data/free.json) */
+const temGratis = key => !!(window.EMS_FREE && window.EMS_FREE[key]);
+
 function ratingBadge(m){
   return m.rating > 0
     ? `<span class="absolute top-2 left-2 rounded-md bg-black/65 backdrop-blur px-1.5 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-white/10">★ ${m.rating.toFixed(1)}</span>`
@@ -138,6 +141,9 @@ function movieCard(m, fluid=false){
         : `<div class="absolute inset-0 poster-fallback"><span>${escapeHTML(initials(m.title))}</span></div>`}
       <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/15 to-transparent"></div>
       ${ratingBadge(m)}
+      ${temGratis(m.key) ? `<span class="absolute top-9 left-2 inline-flex items-center gap-1 rounded-md bg-ems-red px-1.5 py-0.5 text-[10px] font-bold text-white ring-1 ring-white/25 shadow-lg shadow-ems-red/30">
+        <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> YOUTUBE
+      </span>` : ''}
       <span class="absolute top-2 right-2 rounded-md bg-black/65 backdrop-blur px-1.5 py-0.5 text-[10px] font-bold text-white/70 ring-1 ring-white/10">${m.type === 'tv' ? 'SÉRIE' : 'FILME'}</span>
       <div class="absolute inset-x-0 bottom-0 p-2.5 flex gap-1.5 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
         <button data-free="${m.key}" class="flex-1 rounded-md bg-white text-black text-[11px] font-bold py-1.5 hover:bg-white/85 active:scale-95 transition">▶ Assistir</button>
