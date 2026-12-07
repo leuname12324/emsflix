@@ -107,10 +107,28 @@ const cardGratis = c => { remember(c); return `
     </div>
   </div>`; };
 
+let onSiteTudo = [], onSiteVistos = 0;
+const ON_SITE_PASSO = 40;
+
+function pintarMaisOnSite(){
+  const grid = $('#onSiteGrid');
+  if (!grid) return;
+  const lote = onSiteTudo.slice(onSiteVistos, onSiteVistos + ON_SITE_PASSO);
+  if (onSiteVistos === 0) grid.innerHTML = '';
+  onSiteVistos += lote.length;
+  grid.insertAdjacentHTML('beforeend', lote.map(cardGratis).join(''));
+  const mais = $('#onSiteMore'), conta = $('#onSiteCount');
+  if (mais) mais.classList.toggle('hidden', onSiteVistos >= onSiteTudo.length);
+  if (conta) conta.textContent = onSiteVistos >= onSiteTudo.length
+    ? `Todos os ${onSiteTudo.length} filmes liberados`
+    : `Mostrando ${onSiteVistos} de ${onSiteTudo.length} filmes`;
+}
+
 async function renderOnSite(){
   const my = ++token;
   await loadFreeMap();
   const entradas = Object.entries(window.EMS_FREE || {});
+  onSiteTudo = []; onSiteVistos = 0;
 
   app.innerHTML = `
   <div class="pt-24 md:pt-32 pb-12 max-w-[1600px] mx-auto px-4 md:px-10">
@@ -123,10 +141,25 @@ async function renderOnSite(){
     <div id="onSiteGrid" class="mt-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-7">
       <p class="col-span-full py-20 text-center text-white/35 text-sm">Carregando filmes…</p>
     </div>
+    <div class="mt-12 text-center">
+      <p id="onSiteCount" class="text-[11px] text-white/30 mb-3"></p>
+      <button id="onSiteMore" data-mais class="hidden rounded-lg border border-white/25 bg-white/5 px-7 py-3 text-sm font-semibold hover:bg-white/12 active:scale-95 transition">Mostrar mais filmes</button>
+    </div>
   </div>`;
 
   const lista = (await Promise.all(entradas.map(async ([key, info]) => {
     const [, idFilme] = key.split('-');
+    // metadados já vêm na estante (y/r/p): nenhuma chamada ao TMDB
+    if (info.y || info.p) {
+      return {
+        key, id: Number(idFilme), type: 'movie',
+        title: info.t || 'Filme',
+        year: info.y || '—',
+        rating: Number(info.r) || 0,
+        poster: info.p ? IMG + '/w342' + info.p : null,
+        canal: info.c || 'YouTube'
+      };
+    }
     try {
       const d = await api('/movie/' + idFilme);
       const c = toCard({ ...d, genre_ids: (d.genres || []).map(g => g.id) }, 'movie');
@@ -136,11 +169,13 @@ async function renderOnSite(){
   }))).filter(Boolean);
 
   if (my !== token) return;
-  const grid = $('#onSiteGrid');
-  if (!grid) return;
-  grid.innerHTML = lista.length
-    ? lista.sort((a, b) => b.rating - a.rating).map(cardGratis).join('')
-    : emptyState('Nada liberado agora', 'Nenhum filme com cópia completa disponível no momento.');
+  onSiteTudo = lista.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  if (!onSiteTudo.length) {
+    const grid = $('#onSiteGrid');
+    if (grid) grid.innerHTML = '<p class="col-span-full py-20 text-center text-white/35 text-sm">Nenhum filme com cópia completa liberada agora.</p>';
+    return;
+  }
+  pintarMaisOnSite();
 }
 
 /* ==================================================================
@@ -316,6 +351,9 @@ document.addEventListener('click', e => {
 
   const playBtn = e.target.closest('[data-play]');
   if (playBtn) { e.preventDefault(); e.stopPropagation(); openPlayer(playBtn.dataset.play); return; }
+
+  const maisBtn = e.target.closest('[data-mais]');
+  if (maisBtn) { e.preventDefault(); pintarMaisOnSite(); return; }
 
   const arrow = e.target.closest('[data-dir]');
   if (arrow) {
