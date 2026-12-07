@@ -112,8 +112,11 @@ async function renderDetail(type, id){
             <p class="text-white/40 text-xs leading-tight"><span class="block font-bold text-white/70">${fmtVotos(card.votes)} avaliações</span>no TMDB</p>
           </div>
           <div class="flex flex-wrap gap-3 mt-7">
-            <button data-play="${card.key}" class="inline-flex items-center gap-2.5 rounded-lg bg-ems-red px-6 py-3 font-bold text-sm shadow-xl shadow-ems-red/25 hover:bg-[#f6121d] active:scale-[.97] transition-all">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> ${trailerKey ? 'Assistir trailer' : 'Ver trailer'}
+            <button data-free="${card.key}" class="inline-flex items-center gap-2.5 rounded-lg bg-ems-red px-6 py-3 font-bold text-sm shadow-xl shadow-ems-red/25 hover:bg-[#f6121d] active:scale-[.97] transition-all">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Assistir grátis
+            </button>
+            <button data-play="${card.key}" class="inline-flex items-center gap-2.5 rounded-lg border border-white/25 bg-white/5 px-5 py-3 font-semibold text-sm hover:bg-white/12 hover:border-white/50 active:scale-[.97] transition-all">
+              ${trailerKey ? 'Ver trailer' : 'Trailer'}
             </button>
             <a href="${watchLink}" target="_blank" rel="noopener"
                class="inline-flex items-center gap-2.5 rounded-lg border border-white/25 bg-white/5 px-5 py-3 font-semibold text-sm hover:bg-white/12 hover:border-white/50 active:scale-[.97] transition-all">
