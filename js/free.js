@@ -65,13 +65,14 @@ function juntarParte(parte, destino){
 
 function loadFreeMap(){
   if (freeMapLoading) return freeMapLoading;
-  freeMapLoading = fetch(FREE_MAP)
+  freeMapLoading = fetch(FREE_MAP, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : {})
     .catch(() => ({}))
     .then(async m => {
       if (m && Array.isArray(m.arquivos) && m.arquivos.length) {
+        const versao = m.v ? '?v=' + m.v : '';
         const partes = await Promise.all(m.arquivos.map(arq =>
-          fetch('data/' + arq).then(r => r.ok ? r.json() : null).catch(() => null)
+          fetch('data/' + arq + versao).then(r => r.ok ? r.json() : null).catch(() => null)
         ));
         const junto = {};
         for (const parte of partes) if (parte) juntarParte(parte, junto);
