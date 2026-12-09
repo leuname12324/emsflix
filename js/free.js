@@ -5,9 +5,7 @@
 
    1) ESTANTE (data/free.json): cópias liberadas por distribuidoras e
       canais oficiais (FilmRise, Popcornflix, clássicos de domínio
-      público). Funciona sem nenhuma configuração. Com centenas de
-      títulos, a estante vem quebrada em partes (free-1.json, ...) e o
-      free.json é só o manifesto com a lista de partes.
+      público). Funciona sem nenhuma configuração.
 
    2) BUSCA LICENCIADA (opcional): preencha YT_KEY abaixo com uma chave
       da YouTube Data API v3 (Google Cloud Console → Ativar "YouTube
@@ -44,12 +42,13 @@ function ytRemember(key, value){
 
 let freeMap = null, freeMapLoading = null;
 
-/* Formato de cada parte:
+/* A estante grande vem em partes (data/free-1.json, free-2.json, ...) e o
+   free.json é só o manifesto. Formato de cada parte:
    { c: [canais], v: [[idTmdb, videoId, iCanal, ano, nota, poster, titulo]] } */
 function juntarParte(parte, destino){
   const canais = (parte && parte.c) || [];
   for (const it of (parte && parte.v) || []) {
-    const [id, video, iCanal, ano, nota, poster, titulo] = it;
+    const [id, video, iCanal, ano, nota, poster, titulo, dub] = it;
     if (!id || !video) continue;
     destino['movie-' + id] = {
       v: video,
@@ -57,7 +56,8 @@ function juntarParte(parte, destino){
       t: titulo || '',
       y: ano ? String(ano) : '',
       r: Number(nota) || 0,
-      p: poster || ''
+      p: poster || '',
+      d: dub ? 1 : 0
     };
   }
 }

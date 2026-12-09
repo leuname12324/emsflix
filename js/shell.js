@@ -103,7 +103,7 @@ const cardGratis = c => { remember(c); return `
     </div>
     <div class="mt-2 px-0.5">
       <h3 class="text-[13px] font-semibold truncate transition group-hover:text-ems-red">${escapeHTML(c.title)}</h3>
-      <p class="text-[11px] text-white/40 truncate">${c.year} · ${escapeHTML(c.canal || 'YouTube')}</p>
+      <p class="text-[11px] text-white/40 truncate">${c.year} · ${escapeHTML(c.canal || 'YouTube')}${c.dub ? ' · <span class="text-ems-red font-semibold">DUBLADO</span>' : ''}</p>
     </div>
   </div>`; };
 
@@ -157,7 +157,8 @@ async function renderOnSite(){
         year: info.y || '—',
         rating: Number(info.r) || 0,
         poster: info.p ? IMG + '/w342' + info.p : null,
-        canal: info.c || 'YouTube'
+        canal: info.c || 'YouTube',
+        dub: !!info.d
       };
     }
     try {
