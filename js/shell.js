@@ -15,17 +15,25 @@ function renderCategories(){
         </span></a>`;
     }).join('');
 
+  const decadas = [1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map((d, i) => {
+    const hue = ((i + 2) * 47) % 360;
+    return `<a href="#/filmes?de=${d}&ate=${d + 9}" class="group relative rounded-2xl overflow-hidden ring-1 ring-white/8 p-4 h-24 flex flex-col justify-end transition-all duration-300 hover:ring-ems-red/60 hover:-translate-y-1.5" style="background:linear-gradient(140deg,hsl(${hue} 50% 18%),hsl(${(hue + 60) % 360} 60% 6%))">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+      <h3 class="relative font-display text-2xl tracking-wide leading-none">${d}s</h3>
+    </a>`;
+  }).join('');
+
   app.innerHTML = `
   <div class="pt-24 md:pt-32 pb-12 max-w-[1600px] mx-auto px-4 md:px-10">
     <div class="fade-up">
       <span class="text-[11px] font-bold tracking-[0.28em] text-ems-red uppercase">Explorar</span>
       <h1 class="font-display text-4xl md:text-6xl tracking-wide mt-2 leading-none">Categorias</h1>
-      <p class="text-white/40 text-sm mt-3 max-w-xl">Navegue por todos os gêneros do catálogo.</p>
+      <p class="text-white/40 text-sm mt-3 max-w-xl">Navegue por gênero ou por ano de lançamento. Todos os títulos tocam completos aqui.</p>
     </div>
-    <h2 class="font-display text-2xl md:text-3xl tracking-wide mt-12 mb-5">Filmes</h2>
+    <h2 class="font-display text-2xl md:text-3xl tracking-wide mt-12 mb-5">Gêneros</h2>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 stagger">${tiles('movie', 0)}</div>
-    <h2 class="font-display text-2xl md:text-3xl tracking-wide mt-14 mb-5">Séries</h2>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 stagger">${tiles('tv', 5)}</div>
+    <h2 class="font-display text-2xl md:text-3xl tracking-wide mt-14 mb-5">Por ano de lançamento</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 stagger">${decadas}</div>
   </div>`;
 }
 
@@ -88,8 +96,8 @@ function render404(){
 /* ==================================================================
    FILMES QUE PASSAM AQUI (estante reproduzível)
 =================================================================== */
-const cardGratis = c => { remember(c); return `
-  <div data-open="${c.key}" class="group cursor-pointer select-none">
+const cardGratis = (c, fluid = false) => { remember(c); return `
+  <div data-open="${c.key}" class="${fluid ? 'w-full' : 'shrink-0 w-[148px] sm:w-[166px] md:w-[188px]'} group cursor-pointer select-none">
     <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-ems-surface ring-1 ring-white/5 transition-all duration-300 ease-out group-hover:ring-ems-red/60 group-hover:-translate-y-2 group-hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,.95)]">
       ${c.poster
         ? `<img src="${c.poster}" alt="${escapeHTML(c.title)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-[1.07]" onerror="this.remove()">`
@@ -304,11 +312,11 @@ function route(){
 
   switch (p0) {
     case undefined:      return renderHome();
-    case 'filmes':       return renderCatalog({ title: 'Filmes', type: 'movie', genre: params.get('genero'), ordem: params.get('ordem') || 'relevancia' });
-    case 'series':       return renderCatalog({ title: 'Séries', type: 'tv', genre: params.get('genero'), ordem: params.get('ordem') || 'relevancia' });
+    case 'filmes':       return renderCatalog({ title: 'Filmes', type: 'movie', genre: params.get('genero'), ordem: params.get('ordem') || 'relevancia', de: params.get('de') || '', ate: params.get('ate') || '' });
+    case 'series':       return renderCatalog({ title: 'Filmes', type: 'movie', ordem: 'relevancia' });
     case 'categorias':   return renderCategories();
     case 'minha-lista':  return renderMyList();
-    case 'passam-aqui':  return renderOnSite();
+    case 'passam-aqui':  return renderCatalog({ title: 'Filmes', type: 'movie', ordem: 'relevancia' });
     case 'perfil':       return renderProfile();
     case 'novidades':    return renderCatalog({ title: 'Novidades', type: 'movie', ordem: 'recentes' });
     case 'busca':        return renderSearch(params.get('q') || '');

@@ -70,7 +70,7 @@ async function renderDetail(type, id){
   const language = LANG_NAMES[d.original_language] || (d.spoken_languages?.[0]?.name) || d.original_language || '—';
   const cast = (d.credits?.cast || []).slice(0, 10);
   const similar = (d.similar?.results || []).slice(0, 14)
-    .map(r => remember(toCard(r, type))).filter(c => c.poster);
+    .map(r => remember(toCard(r, type))).filter(c => c.poster && temGratis(c.key));
   const reviews = (d.reviews?.results || []).slice(0, 3);
   const added = inList(card.key);
 

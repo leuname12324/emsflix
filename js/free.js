@@ -48,7 +48,7 @@ let freeMap = null, freeMapLoading = null;
 function juntarParte(parte, destino){
   const canais = (parte && parte.c) || [];
   for (const it of (parte && parte.v) || []) {
-    const [id, video, iCanal, ano, nota, poster, titulo, dub] = it;
+    const [id, video, iCanal, ano, nota, poster, titulo, dub, gen] = it;
     if (!id || !video) continue;
     destino['movie-' + id] = {
       v: video,
@@ -57,7 +57,8 @@ function juntarParte(parte, destino){
       y: ano ? String(ano) : '',
       r: Number(nota) || 0,
       p: poster || '',
-      d: dub ? 1 : 0
+      d: dub ? 1 : 0,
+      g: gen || ''
     };
   }
 }
