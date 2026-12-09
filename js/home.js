@@ -41,7 +41,7 @@ async function renderHome(){
   await Promise.all([loadFreeMap(), loadGenres()]);
   if (my !== token) return;
 
-  const todos = shelfItens();
+  const todos = shelfItens().filter(c => !c.hidden);
   const comPoster = todos.filter(c => c.poster);
   const pool = comPoster.length ? comPoster : todos;
   const nota = (a, b) => (b.rating || 0) - (a.rating || 0);

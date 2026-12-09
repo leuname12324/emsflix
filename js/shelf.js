@@ -1,7 +1,7 @@
 /* ==================================================================
    ESTANTE REPRODUZÍVEL (todos os filmes do site tocam no YouTube)
 =================================================================== */
-const EST = { tudo: [], lista: [], vistos: 0, genero: 0, de: '', ate: '', nota: 0, dub: false, ordem: 'avaliacao' };
+const EST = { tudo: [], visivel: [], lista: [], vistos: 0, genero: 0, de: '', ate: '', nota: 0, dub: false, ordem: 'avaliacao' };
 const EST_PASSO = 60;
 
 /* Lista única de filmes da estante, com gêneros já resolvidos */
@@ -13,11 +13,13 @@ function shelfItens(){
     out.push({
       key, id, type: 'movie',
       title: info.t || 'Filme',
+      altTitle: info.ot || '',
       year: info.y || '—',
       rating: Number(info.r) || 0,
       poster: info.p ? IMG + '/w342' + info.p : null,
       canal: info.c || 'YouTube',
       dub: !!info.d,
+      hidden: !!info.o,
       genres: String(info.g || '').split(',').filter(Boolean).map(Number)
     });
   }
@@ -26,7 +28,7 @@ function shelfItens(){
 
 function estantePainel(){
   const cont = {};
-  for (const c of EST.tudo) for (const g of c.genres) cont[g] = (cont[g] || 0) + 1;
+  for (const c of EST.visivel) for (const g of c.genres) cont[g] = (cont[g] || 0) + 1;
   const generos = Object.entries(GENRES.movie)
     .filter(([id]) => cont[id])
     .sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))
@@ -66,7 +68,7 @@ function estantePainel(){
 function estanteFiltrar(){
   const g = Number(EST.genero) || 0;
   const de = Number(EST.de) || 0, ate = Number(EST.ate) || 0;
-  let l = EST.tudo.filter(c => {
+  let l = EST.visivel.filter(c => {
     if (g && !c.genres.includes(g)) return false;
     const a = Number(c.year) || 0;
     if (de && a < de) return false;
@@ -112,6 +114,7 @@ async function renderEstante({ titulo = 'Filmes', genero = null, de = '', ate = 
   if (my !== token) return;
 
   EST.tudo = shelfItens();
+  EST.visivel = EST.tudo.filter(c => !c.hidden);
   Object.assign(EST, { genero: genero ? Number(genero) : 0, de: de || '', ate: ate || '', nota: 0, dub: false, ordem });
 
   app.innerHTML = `
@@ -120,7 +123,7 @@ async function renderEstante({ titulo = 'Filmes', genero = null, de = '', ate = 
       <span class="text-[11px] font-bold tracking-[0.28em] text-ems-red uppercase">Catálogo Emsflix</span>
       <h1 class="font-display text-4xl md:text-6xl tracking-wide mt-2 leading-none">${escapeHTML(titulo)}</h1>
       <p class="text-white/40 text-sm mt-3 max-w-2xl">Todos os filmes abaixo tocam completos aqui, no player do YouTube. Filtre por gênero, década ou ano de lançamento.</p>
-      <p class="text-[11px] text-white/25 mt-2">${EST.tudo.length} filme${EST.tudo.length === 1 ? '' : 's'} · ${EST.tudo.filter(c => c.dub).length} dublado${EST.tudo.filter(c => c.dub).length === 1 ? '' : 's'} em português</p>
+      <p class="text-[11px] text-white/25 mt-2">${EST.visivel.length} filme${EST.visivel.length === 1 ? '' : 's'} · ${EST.visivel.filter(c => c.dub).length} dublado${EST.visivel.filter(c => c.dub).length === 1 ? '' : 's'} em português</p>
     </div>
     <div class="mt-8 grid grid-cols-1 lg:grid-cols-[268px_1fr] gap-8 lg:gap-10">
       <aside class="lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto scrollbar-hide">
@@ -210,11 +213,9 @@ function shelfBuscar(q){
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   if (!alvo) return [];
   const termos = alvo.split(/\s+/);
-  return EST.tudo.length ? EST.tudo.filter(c => {
-    const t = c.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    return termos.every(p => t.includes(p));
-  }) : shelfItens().filter(c => {
-    const t = c.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const fonte = EST.tudo.length ? EST.tudo : shelfItens();
+  return fonte.filter(c => {
+    const t = (c.title + ' ' + (c.altTitle || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return termos.every(p => t.includes(p));
   });
 }
